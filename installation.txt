@@ -1,0 +1,78 @@
+# Deployment Guide: LendingClub Clone to Vercel
+
+Follow these steps to deploy your project to Vercel with Prisma and SQLite.
+
+## 1. Prerequisites
+- A Vercel account (vercel.com)
+- A GitHub, GitLab, or Bitbucket account
+- Node.js installed locally
+
+## 2. Prepare the Project
+Before pushing to production, ensure your `package.json` includes the Prisma post-install script so that the Prisma Client is generated during the build process on Vercel.
+
+Check your `package.json` for this line:
+```json
+"scripts": {
+  "postinstall": "prisma generate"
+}
+```
+
+## 3. Push to GitHub
+1. Initialize a git repository in your project folder:
+   ```bash
+   git init
+   git add .
+   git commit -m "Initial commit"
+   ```
+2. Create a new repository on GitHub.
+3. Link your local repo and push:
+   ```bash
+   git remote add origin <your-github-repo-url>
+   git branch -M main
+   git push -u origin main
+   ```
+
+## 4. Deploy to Vercel
+1. Go to the [Vercel Dashboard](https://vercel.com/dashboard) and click **"Add New"** > **"Project"**.
+2. Import your GitHub repository.
+3. **Configure Project**:
+   - Framework Preset: **Next.js**
+   - Build Command: `npm run build`
+   - Install Command: `npm install`
+4. **Environment Variables**:
+   Add the following variable in the "Environment Variables" section:
+   - `DATABASE_URL`: `file:./dev.db`
+   
+   *Note: For SQLite, the database file will be created in the temporary serverless environment. Data will NOT persist across deployments or after the serverless function goes cold.*
+
+5. Click **"Deploy"**.
+
+## 5. Important: Database Persistence
+Vercel uses serverless functions, which means the file system is ephemeral. Any data submitted to the SQLite `dev.db` will be lost when the function restarts or you redeploy.
+
+### Recommended for Production:
+To keep your data permanently, switch from SQLite to a hosted PostgreSQL database (like **Neon**, **Supabase**, or **Vercel Postgres**):
+1. Create a free database on [Neon.tech](https://neon.tech).
+2. In `prisma/schema.prisma`, change:
+   ```prisma
+   datasource db {
+     provider = "postgresql"
+     url      = env("DATABASE_URL")
+   }
+   ```
+3. Update the `DATABASE_URL` in Vercel to your Neon connection string.
+4. Run `npx prisma db push` locally once to sync the schema.
+5. Redeploy on Vercel.
+
+## 6. Admin Panel Access
+Once deployed, you can access the admin dashboard at:
+`https://your-deployment-url.vercel.app/admin`
+
+**Default Credentials**:
+- **ID**: `admin`
+- **Password**: `lc@admin2024`
+
+## 7. Troubleshooting
+- **Prisma Client not found**: Ensure `"postinstall": "prisma generate"` is in your `package.json`.
+- **Database Error**: If using SQLite, ensure the `prisma` folder is included in your git commit.
+- **Hydration Errors**: Ensure you have `"use client"` at the top of files using React hooks.
