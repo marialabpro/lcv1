@@ -64,13 +64,6 @@ To keep your data permanently, switch from SQLite to a hosted PostgreSQL databas
 4. Run `npx prisma db push` locally once to sync the schema.
 5. Redeploy on Vercel.
 
-## 6. Admin Panel Access
-Once deployed, you can access the admin dashboard at:
-`https://your-deployment-url.vercel.app/admin`
-
-**Default Credentials**:
-- **ID**: `admin`
-- **Password**: `lc@admin2024`
 
 ## 7. Troubleshooting
 - **Prisma Client not found**: Ensure `"postinstall": "prisma generate"` is in your `package.json`.
